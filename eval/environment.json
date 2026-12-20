@@ -1,0 +1,6 @@
+{
+ "note": "Library versions used for the recorded dev and held-out runs",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "scikit-learn": "1.9.1"
+}

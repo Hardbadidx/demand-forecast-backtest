@@ -1,0 +1,800 @@
+{
+ "dev": {
+  "by_kind": {
+   "intermittent": {
+    "mase": {
+     "naive": 0.9814,
+     "seasonal_naive": 1.0358,
+     "holt_winters": 0.8167,
+     "gbm": 0.7246
+    },
+    "mae": {
+     "naive": 1.1663,
+     "seasonal_naive": 1.2511,
+     "holt_winters": 0.9748,
+     "gbm": 0.8678
+    },
+    "smape": {
+     "naive": 105.7685,
+     "seasonal_naive": 113.2066,
+     "holt_winters": 128.697,
+     "gbm": 135.9261
+    },
+    "best": "gbm",
+    "windows": 64,
+    "wins": {
+     "naive": 24,
+     "seasonal_naive": 3,
+     "holt_winters": 8,
+     "gbm": 29
+    }
+   },
+   "promo": {
+    "mase": {
+     "naive": 0.9842,
+     "seasonal_naive": 1.0583,
+     "holt_winters": 0.8669,
+     "gbm": 0.4983
+    },
+    "mae": {
+     "naive": 40.0112,
+     "seasonal_naive": 43.7589,
+     "holt_winters": 36.14,
+     "gbm": 20.7198
+    },
+    "smape": {
+     "naive": 56.5947,
+     "seasonal_naive": 53.8188,
+     "holt_winters": 48.1655,
+     "gbm": 29.3388
+    },
+    "best": "gbm",
+    "windows": 64,
+    "wins": {
+     "naive": 2,
+     "seasonal_naive": 1,
+     "holt_winters": 2,
+     "gbm": 59
+    }
+   },
+   "shift": {
+    "mase": {
+     "naive": 1.2648,
+     "seasonal_naive": 1.2423,
+     "holt_winters": 0.9379,
+     "gbm": 0.8987
+    },
+    "mae": {
+     "naive": 23.9743,
+     "seasonal_naive": 23.231,
+     "holt_winters": 17.6059,
+     "gbm": 16.8389
+    },
+    "smape": {
+     "naive": 38.5252,
+     "seasonal_naive": 35.6257,
+     "holt_winters": 27.568,
+     "gbm": 26.3953
+    },
+    "best": "gbm",
+    "windows": 64,
+    "wins": {
+     "naive": 6,
+     "seasonal_naive": 2,
+     "holt_winters": 20,
+     "gbm": 36
+    }
+   },
+   "steady": {
+    "mase": {
+     "naive": 1.1971,
+     "seasonal_naive": 1.1055,
+     "holt_winters": 0.812,
+     "gbm": 0.7657
+    },
+    "mae": {
+     "naive": 24.404,
+     "seasonal_naive": 22.8259,
+     "holt_winters": 16.718,
+     "gbm": 15.7594
+    },
+    "smape": {
+     "naive": 42.7648,
+     "seasonal_naive": 35.7928,
+     "holt_winters": 27.2154,
+     "gbm": 26.1616
+    },
+    "best": "gbm",
+    "windows": 64,
+    "wins": {
+     "naive": 6,
+     "seasonal_naive": 2,
+     "holt_winters": 26,
+     "gbm": 30
+    }
+   },
+   "trend": {
+    "mase": {
+     "naive": 0.9622,
+     "seasonal_naive": 0.8704,
+     "holt_winters": 0.6607,
+     "gbm": 0.6029
+    },
+    "mae": {
+     "naive": 21.6417,
+     "seasonal_naive": 19.0971,
+     "holt_winters": 14.4527,
+     "gbm": 13.1275
+    },
+    "smape": {
+     "naive": 51.3668,
+     "seasonal_naive": 40.8806,
+     "holt_winters": 31.9376,
+     "gbm": 29.9359
+    },
+    "best": "gbm",
+    "windows": 64,
+    "wins": {
+     "naive": 5,
+     "seasonal_naive": 3,
+     "holt_winters": 19,
+     "gbm": 37
+    }
+   }
+  },
+  "median_mase": {
+   "naive": 0.9678,
+   "seasonal_naive": 1.0038,
+   "holt_winters": 0.747,
+   "gbm": 0.6365
+  },
+  "excluding_new_product": {
+   "naive": {
+    "mase": 1.0779,
+    "mae": 22.2395,
+    "smape": 59.004,
+    "windows": 320
+   },
+   "seasonal_naive": {
+    "mase": 1.0625,
+    "mae": 22.0328,
+    "smape": 55.8649,
+    "windows": 320
+   },
+   "holt_winters": {
+    "mase": 0.8188,
+    "mae": 17.1783,
+    "smape": 52.7167,
+    "windows": 320
+   },
+   "gbm": {
+    "mase": 0.6981,
+    "mae": 13.4627,
+    "smape": 49.5515,
+    "windows": 320
+   }
+  },
+  "loses_to_seasonal_naive": {
+   "naive": {
+    "share": 0.4625,
+    "by_kind": {
+     "steady": 39,
+     "trend": 42,
+     "promo": 26,
+     "intermittent": 16,
+     "shift": 25
+    }
+   },
+   "holt_winters": {
+    "share": 0.1656,
+    "by_kind": {
+     "steady": 6,
+     "trend": 8,
+     "promo": 15,
+     "intermittent": 18,
+     "shift": 6
+    }
+   },
+   "gbm": {
+    "share": 0.0844,
+    "by_kind": {
+     "steady": 5,
+     "trend": 5,
+     "intermittent": 11,
+     "shift": 5,
+     "promo": 1
+    }
+   }
+  },
+  "gbm_vs_holt_winters_by_kind": {
+   "intermittent": {
+    "gbm_better": 52,
+    "windows": 64
+   },
+   "promo": {
+    "gbm_better": 60,
+    "windows": 64
+   },
+   "shift": {
+    "gbm_better": 39,
+    "windows": 64
+   },
+   "steady": {
+    "gbm_better": 37,
+    "windows": 64
+   },
+   "trend": {
+    "gbm_better": 44,
+    "windows": 64
+   }
+  },
+  "worst_windows": {
+   "naive": [
+    {
+     "series_id": "intermittent_03",
+     "origin_date": "2025-10-08",
+     "mase": 3.7679,
+     "mae": 3.1429
+    },
+    {
+     "series_id": "intermittent_07",
+     "origin_date": "2025-10-08",
+     "mase": 3.7579,
+     "mae": 3.4286
+    },
+    {
+     "series_id": "shift_04",
+     "origin_date": "2025-11-19",
+     "mase": 3.0182,
+     "mae": 84.1429
+    }
+   ],
+   "seasonal_naive": [
+    {
+     "series_id": "shift_00",
+     "origin_date": "2025-12-17",
+     "mase": 2.9951,
+     "mae": 44.5
+    },
+    {
+     "series_id": "steady_05",
+     "origin_date": "2025-12-03",
+     "mase": 2.5582,
+     "mae": 33.5
+    },
+    {
+     "series_id": "intermittent_03",
+     "origin_date": "2025-09-24",
+     "mase": 2.451,
+     "mae": 2.0
+    }
+   ],
+   "holt_winters": [
+    {
+     "series_id": "promo_01",
+     "origin_date": "2025-11-19",
+     "mase": 2.5514,
+     "mae": 84.2061
+    },
+    {
+     "series_id": "shift_05",
+     "origin_date": "2025-12-17",
+     "mase": 2.0341,
+     "mae": 32.638
+    },
+    {
+     "series_id": "shift_00",
+     "origin_date": "2025-12-17",
+     "mase": 2.0136,
+     "mae": 29.9178
+    }
+   ],
+   "gbm": [
+    {
+     "series_id": "shift_05",
+     "origin_date": "2025-12-17",
+     "mase": 1.8997,
+     "mae": 30.4811
+    },
+    {
+     "series_id": "shift_00",
+     "origin_date": "2025-12-17",
+     "mase": 1.6132,
+     "mae": 23.9675
+    },
+    {
+     "series_id": "shift_01",
+     "origin_date": "2025-11-19",
+     "mase": 1.5557,
+     "mae": 21.5119
+    }
+   ]
+  }
+ },
+ "holdout": {
+  "by_kind": {
+   "intermittent": {
+    "mase": {
+     "naive": 0.952,
+     "seasonal_naive": 1.0488,
+     "holt_winters": 0.8557,
+     "gbm": 0.7877
+    },
+    "mae": {
+     "naive": 1.3899,
+     "seasonal_naive": 1.5982,
+     "holt_winters": 1.2691,
+     "gbm": 1.1583
+    },
+    "smape": {
+     "naive": 113.1377,
+     "seasonal_naive": 111.8965,
+     "holt_winters": 129.8429,
+     "gbm": 136.2208
+    },
+    "best": "gbm",
+    "windows": 48,
+    "wins": {
+     "naive": 16,
+     "seasonal_naive": 1,
+     "holt_winters": 9,
+     "gbm": 22
+    }
+   },
+   "new_product": {
+    "mase": {
+     "naive": 12.7075,
+     "seasonal_naive": 10.4967,
+     "holt_winters": 9.394,
+     "gbm": 7.5761
+    },
+    "mae": {
+     "naive": 23.2902,
+     "seasonal_naive": 19.9955,
+     "holt_winters": 17.5842,
+     "gbm": 15.0052
+    },
+    "smape": {
+     "naive": 39.6282,
+     "seasonal_naive": 34.5951,
+     "holt_winters": 29.7376,
+     "gbm": 25.6393
+    },
+    "best": "gbm",
+    "windows": 32,
+    "wins": {
+     "naive": 3,
+     "seasonal_naive": 1,
+     "holt_winters": 6,
+     "gbm": 22
+    }
+   },
+   "price_change": {
+    "mase": {
+     "naive": 0.9916,
+     "seasonal_naive": 0.7992,
+     "holt_winters": 0.6186,
+     "gbm": 0.5732
+    },
+    "mae": {
+     "naive": 13.7589,
+     "seasonal_naive": 10.9821,
+     "holt_winters": 8.5725,
+     "gbm": 7.902
+    },
+    "smape": {
+     "naive": 45.2116,
+     "seasonal_naive": 36.0025,
+     "holt_winters": 28.7218,
+     "gbm": 27.0861
+    },
+    "best": "gbm",
+    "windows": 32,
+    "wins": {
+     "naive": 2,
+     "seasonal_naive": 3,
+     "holt_winters": 11,
+     "gbm": 16
+    }
+   },
+   "promo": {
+    "mase": {
+     "naive": 0.9728,
+     "seasonal_naive": 1.0094,
+     "holt_winters": 0.8221,
+     "gbm": 0.4833
+    },
+    "mae": {
+     "naive": 32.6786,
+     "seasonal_naive": 35.5863,
+     "holt_winters": 28.8428,
+     "gbm": 16.2819
+    },
+    "smape": {
+     "naive": 49.1958,
+     "seasonal_naive": 50.6131,
+     "holt_winters": 44.8779,
+     "gbm": 27.2722
+    },
+    "best": "gbm",
+    "windows": 48,
+    "wins": {
+     "naive": 0,
+     "seasonal_naive": 0,
+     "holt_winters": 3,
+     "gbm": 45
+    }
+   },
+   "promo_dip": {
+    "mase": {
+     "naive": 0.7639,
+     "seasonal_naive": 0.7978,
+     "holt_winters": 0.6617,
+     "gbm": 0.3845
+    },
+    "mae": {
+     "naive": 34.4554,
+     "seasonal_naive": 36.9554,
+     "holt_winters": 30.2742,
+     "gbm": 17.2222
+    },
+    "smape": {
+     "naive": 63.5727,
+     "seasonal_naive": 61.4708,
+     "holt_winters": 59.1721,
+     "gbm": 33.0191
+    },
+    "best": "gbm",
+    "windows": 32,
+    "wins": {
+     "naive": 2,
+     "seasonal_naive": 2,
+     "holt_winters": 0,
+     "gbm": 28
+    }
+   },
+   "seasonal_peak": {
+    "mase": {
+     "naive": 1.9731,
+     "seasonal_naive": 1.5638,
+     "holt_winters": 1.3099,
+     "gbm": 1.1941
+    },
+    "mae": {
+     "naive": 36.3348,
+     "seasonal_naive": 29.2545,
+     "holt_winters": 24.4035,
+     "gbm": 21.9976
+    },
+    "smape": {
+     "naive": 44.2965,
+     "seasonal_naive": 34.334,
+     "holt_winters": 28.3581,
+     "gbm": 26.4657
+    },
+    "best": "gbm",
+    "windows": 32,
+    "wins": {
+     "naive": 1,
+     "seasonal_naive": 4,
+     "holt_winters": 9,
+     "gbm": 18
+    }
+   },
+   "shift": {
+    "mase": {
+     "naive": 0.9045,
+     "seasonal_naive": 0.8443,
+     "holt_winters": 0.6408,
+     "gbm": 0.5374
+    },
+    "mae": {
+     "naive": 19.0997,
+     "seasonal_naive": 18.2307,
+     "holt_winters": 14.161,
+     "gbm": 11.1312
+    },
+    "smape": {
+     "naive": 43.858,
+     "seasonal_naive": 39.6114,
+     "holt_winters": 30.8689,
+     "gbm": 27.3597
+    },
+    "best": "gbm",
+    "windows": 48,
+    "wins": {
+     "naive": 2,
+     "seasonal_naive": 2,
+     "holt_winters": 12,
+     "gbm": 32
+    }
+   },
+   "steady": {
+    "mase": {
+     "naive": 1.1023,
+     "seasonal_naive": 1.0282,
+     "holt_winters": 0.7485,
+     "gbm": 0.7214
+    },
+    "mae": {
+     "naive": 19.5402,
+     "seasonal_naive": 18.3259,
+     "holt_winters": 13.3661,
+     "gbm": 12.8289
+    },
+    "smape": {
+     "naive": 43.6431,
+     "seasonal_naive": 39.9875,
+     "holt_winters": 29.3113,
+     "gbm": 28.4749
+    },
+    "best": "gbm",
+    "windows": 48,
+    "wins": {
+     "naive": 0,
+     "seasonal_naive": 3,
+     "holt_winters": 18,
+     "gbm": 27
+    }
+   },
+   "stockout": {
+    "mase": {
+     "naive": 0.927,
+     "seasonal_naive": 0.9501,
+     "holt_winters": 0.7057,
+     "gbm": 0.6868
+    },
+    "mae": {
+     "naive": 21.1406,
+     "seasonal_naive": 21.7835,
+     "holt_winters": 16.0068,
+     "gbm": 15.2184
+    },
+    "smape": {
+     "naive": 49.4208,
+     "seasonal_naive": 51.0203,
+     "holt_winters": 35.5718,
+     "gbm": 33.7758
+    },
+    "best": "gbm",
+    "windows": 32,
+    "wins": {
+     "naive": 4,
+     "seasonal_naive": 1,
+     "holt_winters": 15,
+     "gbm": 12
+    }
+   },
+   "trend": {
+    "mase": {
+     "naive": 1.0899,
+     "seasonal_naive": 0.9246,
+     "holt_winters": 0.7159,
+     "gbm": 0.6868
+    },
+    "mae": {
+     "naive": 17.5714,
+     "seasonal_naive": 15.253,
+     "holt_winters": 11.7394,
+     "gbm": 11.2391
+    },
+    "smape": {
+     "naive": 43.1816,
+     "seasonal_naive": 37.2025,
+     "holt_winters": 29.1591,
+     "gbm": 28.0941
+    },
+    "best": "gbm",
+    "windows": 48,
+    "wins": {
+     "naive": 2,
+     "seasonal_naive": 1,
+     "holt_winters": 20,
+     "gbm": 25
+    }
+   }
+  },
+  "median_mase": {
+   "naive": 0.9751,
+   "seasonal_naive": 0.9886,
+   "holt_winters": 0.7624,
+   "gbm": 0.6426
+  },
+  "excluding_new_product": {
+   "naive": {
+    "mase": 1.0598,
+    "mae": 20.966,
+    "smape": 55.8283,
+    "windows": 368
+   },
+   "seasonal_naive": {
+    "mase": 0.9908,
+    "mae": 20.2145,
+    "smape": 52.3299,
+    "windows": 368
+   },
+   "holt_winters": {
+    "mase": 0.78,
+    "mae": 15.9413,
+    "smape": 47.6447,
+    "windows": 368
+   },
+   "gbm": {
+    "mase": 0.6664,
+    "mae": 12.2869,
+    "smape": 42.7373,
+    "windows": 368
+   }
+  },
+  "loses_to_seasonal_naive": {
+   "naive": {
+    "share": 0.5175,
+    "by_kind": {
+     "steady": 28,
+     "trend": 31,
+     "promo": 19,
+     "intermittent": 8,
+     "shift": 31,
+     "new_product": 20,
+     "seasonal_peak": 20,
+     "promo_dip": 14,
+     "price_change": 23,
+     "stockout": 13
+    }
+   },
+   "holt_winters": {
+    "share": 0.1525,
+    "by_kind": {
+     "steady": 3,
+     "promo": 8,
+     "intermittent": 11,
+     "shift": 4,
+     "new_product": 8,
+     "seasonal_peak": 6,
+     "promo_dip": 9,
+     "price_change": 6,
+     "trend": 4,
+     "stockout": 2
+    }
+   },
+   "gbm": {
+    "share": 0.105,
+    "by_kind": {
+     "steady": 5,
+     "intermittent": 7,
+     "shift": 7,
+     "seasonal_peak": 8,
+     "promo_dip": 2,
+     "trend": 4,
+     "price_change": 4,
+     "stockout": 3,
+     "new_product": 2
+    }
+   }
+  },
+  "gbm_vs_holt_winters_by_kind": {
+   "intermittent": {
+    "gbm_better": 37,
+    "windows": 48
+   },
+   "new_product": {
+    "gbm_better": 24,
+    "windows": 32
+   },
+   "price_change": {
+    "gbm_better": 19,
+    "windows": 32
+   },
+   "promo": {
+    "gbm_better": 45,
+    "windows": 48
+   },
+   "promo_dip": {
+    "gbm_better": 32,
+    "windows": 32
+   },
+   "seasonal_peak": {
+    "gbm_better": 19,
+    "windows": 32
+   },
+   "shift": {
+    "gbm_better": 34,
+    "windows": 48
+   },
+   "steady": {
+    "gbm_better": 27,
+    "windows": 48
+   },
+   "stockout": {
+    "gbm_better": 16,
+    "windows": 32
+   },
+   "trend": {
+    "gbm_better": 28,
+    "windows": 48
+   }
+  },
+  "worst_windows": {
+   "naive": [
+    {
+     "series_id": "new_product_h03",
+     "origin_date": "2026-05-12",
+     "mase": 50.6282,
+     "mae": 68.7143
+    },
+    {
+     "series_id": "new_product_h01",
+     "origin_date": "2026-04-28",
+     "mase": 37.5468,
+     "mae": 40.1429
+    },
+    {
+     "series_id": "new_product_h02",
+     "origin_date": "2026-04-28",
+     "mase": 33.0118,
+     "mae": 22.5714
+    }
+   ],
+   "seasonal_naive": [
+    {
+     "series_id": "new_product_h02",
+     "origin_date": "2026-04-28",
+     "mase": 24.6544,
+     "mae": 16.8571
+    },
+    {
+     "series_id": "new_product_h01",
+     "origin_date": "2026-04-28",
+     "mase": 22.3143,
+     "mae": 23.8571
+    },
+    {
+     "series_id": "new_product_h03",
+     "origin_date": "2026-04-28",
+     "mase": 21.9265,
+     "mae": 21.0
+    }
+   ],
+   "holt_winters": [
+    {
+     "series_id": "new_product_h03",
+     "origin_date": "2026-05-12",
+     "mase": 23.8296,
+     "mae": 32.3422
+    },
+    {
+     "series_id": "new_product_h01",
+     "origin_date": "2026-04-28",
+     "mase": 23.5338,
+     "mae": 25.161
+    },
+    {
+     "series_id": "new_product_h01",
+     "origin_date": "2026-05-12",
+     "mase": 22.8219,
+     "mae": 35.1946
+    }
+   ],
+   "gbm": [
+    {
+     "series_id": "new_product_h01",
+     "origin_date": "2026-04-28",
+     "mase": 20.462,
+     "mae": 21.8768
+    },
+    {
+     "series_id": "new_product_h03",
+     "origin_date": "2026-04-28",
+     "mase": 15.132,
+     "mae": 14.4926
+    },
+    {
+     "series_id": "new_product_h03",
+     "origin_date": "2026-05-12",
+     "mase": 12.6517,
+     "mae": 17.1712
+    }
+   ]
+  }
+ }
+}

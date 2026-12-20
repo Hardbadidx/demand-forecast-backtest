@@ -1,0 +1,9 @@
+# SHA-256 of the files frozen after dev tuning, before the held-out set was written.
+a9fd1f4625afdcc2d4585b6537830a13bae7cbfb8b161b21ba3be8966a5e922c  forecastbt/data.py
+3ffd09d9f2af8820985798d8ffc771d679ad3a7270eaff1ccd8c7b23ae9640b8  forecastbt/metrics.py
+4300240b3e07b7c0d82dd220af4909c9ef31af41a5617222da4ca7eda4a723df  forecastbt/models.py
+a235076bfa6352657828d951d0e0751a23cf68da85ae468f47fe3e03e4d6dae1  forecastbt/backtest.py
+6b872b29f19111f599c44a47c68f259ad93adc506c9ff9dfd4f80895784f8010  forecastbt/config.py
+# Change after the held-out run (2026-12-13): forecastbt/models.py was re-hashed after fixing a crash
+# when every row of a feature is empty (series with under one year of history). The original hash was
+# 9173a06f09ccc4d6a2c2f55845be40d0552de43d605b9870ce78aee5482f1d93. Every dev and held-out forecast was re-run and is byte-for-byte identical.

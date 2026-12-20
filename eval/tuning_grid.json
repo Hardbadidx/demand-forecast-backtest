@@ -1,0 +1,61 @@
+{
+ "selection_rule": "lowest mean MASE on dev",
+ "grid": [
+  {
+   "loss": "squared_error",
+   "learning_rate": 0.05,
+   "max_iter": 250,
+   "mase": 0.7251,
+   "mae": 13.6693,
+   "smape": 47.9417
+  },
+  {
+   "loss": "squared_error",
+   "learning_rate": 0.1,
+   "max_iter": 250,
+   "mase": 0.7357,
+   "mae": 13.8106,
+   "smape": 48.55
+  },
+  {
+   "loss": "poisson",
+   "learning_rate": 0.05,
+   "max_iter": 250,
+   "mase": 0.7209,
+   "mae": 13.625,
+   "smape": 48.04
+  },
+  {
+   "loss": "poisson",
+   "learning_rate": 0.1,
+   "max_iter": 250,
+   "mase": 0.7239,
+   "mae": 13.5885,
+   "smape": 48.6123
+  },
+  {
+   "loss": "absolute_error",
+   "learning_rate": 0.05,
+   "max_iter": 250,
+   "mase": 0.6981,
+   "mae": 13.4627,
+   "smape": 49.5515
+  },
+  {
+   "loss": "absolute_error",
+   "learning_rate": 0.1,
+   "max_iter": 250,
+   "mase": 0.7004,
+   "mae": 13.4352,
+   "smape": 49.0446
+  }
+ ],
+ "chosen": {
+  "loss": "absolute_error",
+  "learning_rate": 0.05,
+  "max_iter": 250,
+  "mase": 0.6981,
+  "mae": 13.4627,
+  "smape": 49.5515
+ }
+}

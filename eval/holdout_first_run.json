@@ -1,0 +1,246 @@
+{
+ "run_at": "2026-12-13T06:50:25+00:00",
+ "frozen": {
+  "forecastbt/data.py": "a9fd1f4625afdcc2d4585b6537830a13bae7cbfb8b161b21ba3be8966a5e922c",
+  "forecastbt/metrics.py": "3ffd09d9f2af8820985798d8ffc771d679ad3a7270eaff1ccd8c7b23ae9640b8",
+  "forecastbt/models.py": "9173a06f09ccc4d6a2c2f55845be40d0552de43d605b9870ce78aee5482f1d93",
+  "forecastbt/backtest.py": "a235076bfa6352657828d951d0e0751a23cf68da85ae468f47fe3e03e4d6dae1",
+  "forecastbt/config.py": "6b872b29f19111f599c44a47c68f259ad93adc506c9ff9dfd4f80895784f8010"
+ },
+ "summary": {
+  "overall": {
+   "naive": {
+    "mae": 21.152,
+    "mase": 1.9916,
+    "mase_ci": [
+     1.2221,
+     3.0792
+    ],
+    "smape": 54.5323,
+    "windows": 400
+   },
+   "seasonal_naive": {
+    "mae": 20.197,
+    "mase": 1.7512,
+    "mase_ci": [
+     1.1468,
+     2.5723
+    ],
+    "smape": 50.9111,
+    "windows": 400
+   },
+   "holt_winters": {
+    "mae": 16.0727,
+    "mase": 1.4692,
+    "mase_ci": [
+     0.9204,
+     2.2152
+    ],
+    "smape": 46.2121,
+    "windows": 400
+   },
+   "gbm": {
+    "mae": 12.5044,
+    "mase": 1.2192,
+    "mase_ci": [
+     0.7726,
+     1.8148
+    ],
+    "smape": 41.3695,
+    "windows": 400
+   }
+  },
+  "by_kind": {
+   "naive": {
+    "intermittent": 0.952,
+    "new_product": 12.7075,
+    "price_change": 0.9916,
+    "promo": 0.9728,
+    "promo_dip": 0.7639,
+    "seasonal_peak": 1.9731,
+    "shift": 0.9045,
+    "steady": 1.1023,
+    "stockout": 0.927,
+    "trend": 1.0899
+   },
+   "seasonal_naive": {
+    "intermittent": 1.0488,
+    "new_product": 10.4967,
+    "price_change": 0.7992,
+    "promo": 1.0094,
+    "promo_dip": 0.7978,
+    "seasonal_peak": 1.5638,
+    "shift": 0.8443,
+    "steady": 1.0282,
+    "stockout": 0.9501,
+    "trend": 0.9246
+   },
+   "holt_winters": {
+    "intermittent": 0.8557,
+    "new_product": 9.394,
+    "price_change": 0.6186,
+    "promo": 0.8221,
+    "promo_dip": 0.6617,
+    "seasonal_peak": 1.3099,
+    "shift": 0.6407,
+    "steady": 0.7485,
+    "stockout": 0.7057,
+    "trend": 0.716
+   },
+   "gbm": {
+    "intermittent": 0.7877,
+    "new_product": 7.5761,
+    "price_change": 0.5732,
+    "promo": 0.4833,
+    "promo_dip": 0.3845,
+    "seasonal_peak": 1.1941,
+    "shift": 0.5374,
+    "steady": 0.7214,
+    "stockout": 0.6868,
+    "trend": 0.6868
+   }
+  },
+  "by_horizon": {
+   "naive": [
+    1.6405,
+    1.835,
+    2.0948,
+    2.0722,
+    2.4926,
+    2.0688,
+    1.5221,
+    1.759,
+    1.8888,
+    1.7401,
+    2.4035,
+    2.649,
+    2.0032,
+    1.7132
+   ],
+   "seasonal_naive": [
+    1.3929,
+    1.464,
+    1.5924,
+    1.9702,
+    2.3071,
+    1.8819,
+    1.5221,
+    1.3232,
+    1.4459,
+    1.5347,
+    2.0539,
+    2.3922,
+    1.9237,
+    1.7132
+   ],
+   "holt_winters": [
+    1.0522,
+    1.1679,
+    1.4804,
+    1.5796,
+    1.825,
+    1.583,
+    1.3362,
+    1.2553,
+    1.2321,
+    1.2049,
+    1.717,
+    2.0906,
+    1.5654,
+    1.4784
+   ],
+   "gbm": [
+    0.8999,
+    0.9694,
+    1.2517,
+    1.2523,
+    1.5691,
+    1.4838,
+    1.179,
+    0.95,
+    0.9878,
+    1.219,
+    1.4242,
+    1.5513,
+    1.2431,
+    1.0875
+   ]
+  },
+  "wins": {
+   "naive": 0.0775,
+   "seasonal_naive": 0.0475,
+   "holt_winters": 0.2575,
+   "gbm": 0.6175
+  },
+  "promo_vs_plain": {
+   "naive": {
+    "promo_mae": 37.6776,
+    "plain_mae": 18.3089
+   },
+   "seasonal_naive": {
+    "promo_mae": 34.6448,
+    "plain_mae": 17.7114
+   },
+   "holt_winters": {
+    "promo_mae": 31.5695,
+    "plain_mae": 13.4067
+   },
+   "gbm": {
+    "promo_mae": 20.0566,
+    "plain_mae": 11.2051
+   }
+  },
+  "paired": {
+   "gbm_minus_holt_winters": {
+    "a": "gbm",
+    "b": "holt_winters",
+    "mean_diff": -0.25,
+    "ci": [
+     -0.41,
+     -0.1246
+    ]
+   },
+   "gbm_minus_seasonal_naive": {
+    "a": "gbm",
+    "b": "seasonal_naive",
+    "mean_diff": -0.5321,
+    "ci": [
+     -0.7652,
+     -0.3477
+    ]
+   },
+   "holt_winters_minus_seasonal_naive": {
+    "a": "holt_winters",
+    "b": "seasonal_naive",
+    "mean_diff": -0.2821,
+    "ci": [
+     -0.3808,
+     -0.2118
+    ]
+   }
+  },
+  "n_series": 50,
+  "origins": [
+   "2026-04-28",
+   "2026-05-12",
+   "2026-05-26",
+   "2026-06-09",
+   "2026-06-23",
+   "2026-07-07",
+   "2026-07-21",
+   "2026-08-04"
+  ],
+  "kinds": {
+   "intermittent": 6,
+   "new_product": 4,
+   "price_change": 4,
+   "promo": 6,
+   "promo_dip": 4,
+   "seasonal_peak": 4,
+   "shift": 6,
+   "steady": 6,
+   "stockout": 4,
+   "trend": 6
+  }
+ }
+}

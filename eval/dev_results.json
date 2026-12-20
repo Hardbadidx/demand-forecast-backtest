@@ -1,0 +1,211 @@
+{
+ "overall": {
+  "naive": {
+   "mae": 22.2395,
+   "mase": 1.0779,
+   "mase_ci": [
+    0.9851,
+    1.18
+   ],
+   "smape": 59.004,
+   "windows": 320
+  },
+  "seasonal_naive": {
+   "mae": 22.0328,
+   "mase": 1.0625,
+   "mase_ci": [
+    0.9742,
+    1.1573
+   ],
+   "smape": 55.8649,
+   "windows": 320
+  },
+  "holt_winters": {
+   "mae": 17.1783,
+   "mase": 0.8188,
+   "mase_ci": [
+    0.7552,
+    0.8861
+   ],
+   "smape": 52.7167,
+   "windows": 320
+  },
+  "gbm": {
+   "mae": 13.4627,
+   "mase": 0.6981,
+   "mase_ci": [
+    0.6314,
+    0.7695
+   ],
+   "smape": 49.5515,
+   "windows": 320
+  }
+ },
+ "by_kind": {
+  "naive": {
+   "intermittent": 0.9814,
+   "promo": 0.9842,
+   "shift": 1.2648,
+   "steady": 1.1971,
+   "trend": 0.9623
+  },
+  "seasonal_naive": {
+   "intermittent": 1.0358,
+   "promo": 1.0584,
+   "shift": 1.2423,
+   "steady": 1.1055,
+   "trend": 0.8704
+  },
+  "holt_winters": {
+   "intermittent": 0.8167,
+   "promo": 0.8668,
+   "shift": 0.9379,
+   "steady": 0.812,
+   "trend": 0.6607
+  },
+  "gbm": {
+   "intermittent": 0.7246,
+   "promo": 0.4983,
+   "shift": 0.8987,
+   "steady": 0.7657,
+   "trend": 0.603
+  }
+ },
+ "by_horizon": {
+  "naive": [
+   0.8254,
+   1.0374,
+   1.107,
+   1.2264,
+   1.1039,
+   0.983,
+   0.8353,
+   1.0397,
+   1.155,
+   1.3603,
+   1.4845,
+   1.164,
+   0.954,
+   0.8154
+  ],
+  "seasonal_naive": [
+   0.8343,
+   1.0683,
+   1.303,
+   1.2741,
+   1.0521,
+   0.9781,
+   0.8353,
+   0.9349,
+   1.0827,
+   1.3369,
+   1.2914,
+   1.0909,
+   0.9772,
+   0.8154
+  ],
+  "holt_winters": [
+   0.6441,
+   0.7717,
+   0.8193,
+   0.9127,
+   0.7649,
+   0.7722,
+   0.642,
+   0.8163,
+   0.9255,
+   1.0249,
+   1.086,
+   0.8414,
+   0.7486,
+   0.6941
+  ],
+  "gbm": [
+   0.5927,
+   0.6291,
+   0.6497,
+   0.7991,
+   0.6851,
+   0.6416,
+   0.5623,
+   0.6394,
+   0.8701,
+   0.8699,
+   0.8362,
+   0.7451,
+   0.66,
+   0.5927
+  ]
+ },
+ "wins": {
+  "naive": 0.1297,
+  "seasonal_naive": 0.0391,
+  "holt_winters": 0.2344,
+  "gbm": 0.5969
+ },
+ "promo_vs_plain": {
+  "naive": {
+   "promo_mae": 41.1096,
+   "plain_mae": 18.5661
+  },
+  "seasonal_naive": {
+   "promo_mae": 36.6274,
+   "plain_mae": 19.1917
+  },
+  "holt_winters": {
+   "promo_mae": 30.6051,
+   "plain_mae": 14.5645
+  },
+  "gbm": {
+   "promo_mae": 23.1109,
+   "plain_mae": 11.5845
+  }
+ },
+ "paired": {
+  "gbm_minus_holt_winters": {
+   "a": "gbm",
+   "b": "holt_winters",
+   "mean_diff": -0.1208,
+   "ci": [
+    -0.17,
+    -0.0775
+   ]
+  },
+  "gbm_minus_seasonal_naive": {
+   "a": "gbm",
+   "b": "seasonal_naive",
+   "mean_diff": -0.3644,
+   "ci": [
+    -0.4159,
+    -0.3158
+   ]
+  },
+  "holt_winters_minus_seasonal_naive": {
+   "a": "holt_winters",
+   "b": "seasonal_naive",
+   "mean_diff": -0.2436,
+   "ci": [
+    -0.2788,
+    -0.2064
+   ]
+  }
+ },
+ "n_series": 40,
+ "origins": [
+  "2025-09-10",
+  "2025-09-24",
+  "2025-10-08",
+  "2025-10-22",
+  "2025-11-05",
+  "2025-11-19",
+  "2025-12-03",
+  "2025-12-17"
+ ],
+ "kinds": {
+  "intermittent": 8,
+  "promo": 8,
+  "shift": 8,
+  "steady": 8,
+  "trend": 8
+ }
+}
