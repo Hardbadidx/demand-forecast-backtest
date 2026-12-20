@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand Forecast Backtest</title>
+<meta name="description" content="Compare naive, seasonal-naive, exponential smoothing and gradient boosting on synthetic retail demand with a rolling-origin backtest. MAE, MASE and sMAPE on dev and held-out data.">
+<style>
+  :root { color-scheme: light; --page:#f8f9fa; --surface:#fff; --ink:#18191b; --ink-2:#5d6066; --grid:#e6e7e9; --border:rgba(11,11,11,.12);
+    --accent:#1f6feb; --soft:#edf4fe; --good:#0a6b2a; --good-bg:#e7f6ec; --bad:#a8231f; --bad-bg:#fdecea;
+    --m-gbm:#257de0; --m-holt_winters:#f47230; --m-seasonal_naive:#00b894; --m-naive:#f2a600; --actual:#18191b; --promo:#f3eefc;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 16px 48px; }
+  h1 { font-size:30px; line-height:1.15; margin:0 0 6px; letter-spacing:-.01em; }
+  .lead { margin:0; color:var(--ink-2); max-width:820px; }
+  .links { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .links a { color:var(--accent); text-decoration:none; border:1px solid var(--border); background:var(--surface); padding:5px 12px; border-radius:999px; font-size:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; }
+  .kpi .label { color:var(--ink-2); font-size:13px; }
+  .kpi .v { font-size:24px; font-weight:650; margin-top:2px; }
+  .kpi small { display:block; font-size:12px; color:var(--ink-2); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-top:18px; min-width:0; }
+  h2 { font-size:18px; margin:0 0 2px; }
+  .sub { color:var(--ink-2); margin:0 0 14px; font-size:14px; }
+  .controls { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+  .seg { display:inline-flex; border:1px solid #b9bcc2; border-radius:8px; overflow:hidden; }
+  .seg button { font:inherit; font-size:14px; padding:6px 14px; border:0; background:#fff; color:var(--ink); cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  .ctl { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--ink-2); }
+  .ctl output { font-weight:600; color:var(--ink); }
+  select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid #b9bcc2; border-radius:8px; background:#fff; color:var(--ink); max-width:100%; }
+  input[type=range] { width:220px; max-width:100%; accent-color:var(--accent); }
+  .legend { display:flex; gap:14px; font-size:13px; color:var(--ink-2); margin:2px 0 6px; flex-wrap:wrap; }
+  .legend label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; }
+  .legend i.box { height:10px; width:12px; background:var(--promo); border:1px solid #d9cdf5; }
+  svg text { font: 12px system-ui,-apple-system,"Segoe UI",sans-serif; fill: var(--ink-2); }
+  .chart { width:100%; height:auto; display:block; }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
+  table.t { width:100%; border-collapse:collapse; font-size:14px; }
+  table.t th, table.t td { padding:7px 8px; border-bottom:1px solid var(--grid); text-align:right; }
+  table.t th:first-child, table.t td:first-child { text-align:left; }
+  table.t th { color:var(--ink-2); font-weight:600; font-size:13px; vertical-align:bottom; }
+  table.t td.best { font-weight:700; background:var(--good-bg); color:var(--good); }
+  table.t td.worse { color:var(--bad); }
+  #rtable { min-width:820px; } #rtable .muted { white-space:nowrap; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:0; }
+  .scroll { overflow-x:auto; }
+  .note { background:var(--soft); border-radius:10px; padding:12px 14px; font-size:14px; margin-top:12px; }
+  .muted { color:var(--ink-2); font-size:13px; }
+  ul.find { margin:6px 0 0; padding-left:18px; font-size:14px; } ul.find li { margin:5px 0; }
+  #tip { position:fixed; pointer-events:none; background:#18191b; color:#fff; font-size:12.5px; padding:6px 9px; border-radius:6px; opacity:0; transition:opacity .1s; z-index:10; line-height:1.45; }
+  footer { margin-top:28px; color:var(--ink-2); font-size:13px; } footer a { color:var(--accent); }
+  @media (max-width:820px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .two { grid-template-columns:1fr; } h1 { font-size:25px; } }
+  @media (max-width:420px) { table.t { font-size:13px; } table.t th, table.t td { padding:6px 4px; } .kpi .v { font-size:21px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Demand Forecast Backtest</h1>
+  <p class="lead">Forecasts daily retail demand 14 days ahead with four methods (naive, seasonal naive, Holt-Winters exponential smoothing and a global gradient-boosting model) and compares them with a rolling-origin backtest: MAE, MASE and sMAPE on a dev set, then on a held-out set that was run once after the models were frozen. All data is synthetic, generated by a script.</p>
+  <div class="links"><a href="https://github.com/Hardbadidx/demand-forecast-backtest">GitHub repository</a><a href="#explorer">Forecast explorer</a><a href="#results">Dev vs held-out</a><a href="#losses">Where each model loses</a></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card" id="explorer">
+    <h2>Forecast explorer</h2>
+    <p class="sub">Pick a product and a forecast origin. Each model saw only the sales before the dashed line, plus the planned promotions (shaded), and forecast the next 14 days.</p>
+    <div class="controls">
+      <div class="ctl">Dataset
+        <div class="seg" role="group" aria-label="Dataset"><button data-set="holdout" aria-pressed="true">Held-out</button><button data-set="dev" aria-pressed="false">Dev</button></div>
+      </div>
+      <label class="ctl">Product <select id="series"></select></label>
+      <label class="ctl">Forecast origin: <output id="origv"></output><input id="orig" type="range" min="0" max="7" step="1" value="7"></label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <svg class="chart" id="fchart" viewBox="0 0 960 330" role="img" aria-label="Actual sales and forecasts"></svg>
+    <div class="scroll"><table class="t" id="wtable"></table></div>
+    <p class="muted" id="wnote"></p>
+  </div>
+
+  <div class="card" id="results">
+    <h2>How accurate is each model? Dev vs held-out</h2>
+    <p class="sub">Averages over every product and origin (dev: 40 products x 8 origins; held-out: 50 x 8). MASE below 1 beats the seasonal-naive rule's in-sample error. Intervals: 95% bootstrap, resampling whole products. "Best in window" = share of 14-day windows where the model had the lowest MAE (ties split).</p>
+    <div class="scroll"><table class="t" id="rtable"></table></div>
+    <div class="note" id="newprod"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>MASE by kind of product</h2>
+      <p class="sub" id="kindsub"></p>
+      <div class="seg" role="group" aria-label="Dataset for kinds" style="margin-bottom:10px"><button data-kset="holdout" aria-pressed="true">Held-out</button><button data-kset="dev" aria-pressed="false">Dev</button></div>
+      <div class="scroll"><table class="t" id="ktable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Error by days ahead</h2>
+      <p class="sub">Mean absolute error divided by each product's scale, by forecast step (held-out). Hover for values.</p>
+      <div class="legend" id="hlegend"></div>
+      <svg class="chart" id="hchart" viewBox="0 0 480 300" role="img" aria-label="Scaled error by forecast step"></svg>
+    </div>
+  </div>
+
+  <div class="card" id="losses">
+    <h2>Where each model loses (held-out)</h2>
+    <ul class="find" id="findings"></ul>
+  </div>
+
+  <footer>
+    Built by Kshitij Gund with Claude (Anthropic's AI assistant) as a coding partner. Every number on this page is read from the recorded results in the repository.
+    <a href="https://github.com/Hardbadidx/demand-forecast-backtest">Code and method</a> · <a href="https://www.linkedin.com/in/kshitijgund22">LinkedIn</a>
+  </footer>
+</div>
+<div id="tip" role="status"></div>
+<script src="docs/site_data.js"></script>
+<script>
+(function () {
+  const D = window.SITE_DATA, M = D.models;
+  const LABEL = { naive: "Naive", seasonal_naive: "Seasonal naive", holt_winters: "Holt-Winters", gbm: "Gradient boosting" };
+  const COLOR = m => getComputedStyle(document.documentElement).getPropertyValue("--m-" + m).trim();
+  const KIND = { steady: "Steady", trend: "Trend", promo: "Promo-driven", intermittent: "Intermittent", shift: "Level shift",
+    new_product: "New product*", seasonal_peak: "Strong summer season*", promo_dip: "Promo + after-dip*", price_change: "Price rise*", stockout: "Stockouts*" };
+  const f = (x, d = 3) => x.toFixed(d), pct = x => (100 * x).toFixed(1) + "%";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tip = document.getElementById("tip");
+  function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+  function hideTip() { tip.style.opacity = 0; }
+  const H = D.holdout.summary, V = D.dev.summary;
+
+  // ---------- KPIs (held-out)
+  const hb = H.overall, dx = D.holdout.diagnostics.excluding_new_product;
+  const lose = D.holdout.diagnostics.loses_to_seasonal_naive.gbm.share;
+  document.getElementById("kpis").innerHTML = [
+    ["Held-out MAE, gradient boosting (units/day)", f(hb.gbm.mae, 2), `seasonal naive ${f(hb.seasonal_naive.mae, 2)} · Holt-Winters ${f(hb.holt_winters.mae, 2)}`],
+    ["Held-out MASE, gradient boosting", f(hb.gbm.mase, 3), `${f(dx.gbm.mase, 3)} without the new kind "new product"`],
+    ["Best model in held-out windows", pct(H.wins.gbm), `gradient boosting · Holt-Winters ${pct(H.wins.holt_winters)}`],
+    ["Windows where boosting lost to seasonal naive", pct(lose), `of ${hb.gbm.windows} held-out 14-day windows`],
+  ].map(k => `<div class="kpi"><div class="label">${k[0]}</div><div class="v">${k[1]}</div><small>${k[2]}</small></div>`).join("");
+
+  // ---------- explorer
+  let set = "holdout", sIdx = 0, oIdx = 7;
+  const shown = Object.fromEntries(M.map(m => [m, true]));
+  const sel = document.getElementById("series"), orig = document.getElementById("orig");
+  function fillSeries() {
+    const fs = D[set].forecasts.series;
+    const groups = {};
+    fs.forEach((s, i) => (groups[s.kind] = groups[s.kind] || []).push([s.id, i]));
+    sel.innerHTML = Object.entries(groups).map(([k, arr]) => `<optgroup label="${esc(KIND[k] || k)}">` +
+      arr.map(([id, i]) => `<option value="${i}">${esc(id)}</option>`).join("") + "</optgroup>").join("");
+    const pick = fs.findIndex(s => s.kind === "promo");
+    sIdx = pick >= 0 ? pick : 0; sel.value = sIdx;
+    // start on the latest origin whose 14 days include a planned promotion
+    const F = D[set].forecasts, s0 = fs[sIdx];
+    oIdx = F.origins.length - 1;
+    for (let k = F.origins.length - 1; k >= 0; k--) if (s0.promo.slice(F.origins[k], F.origins[k] + F.horizon).some(Boolean)) { oIdx = k; break; }
+    orig.value = oIdx;
+  }
+  function legend() {
+    const el = document.getElementById("legend");
+    el.innerHTML = `<span><i style="background:var(--actual)"></i> Actual sales</span><span><i class="box"></i> Promotion day</span>` +
+      M.map(m => `<label><input type="checkbox" data-m="${m}" ${shown[m] ? "checked" : ""}><i style="background:${COLOR(m)}"></i>${LABEL[m]}</label>`).join("");
+    el.querySelectorAll("input").forEach(cb => cb.onchange = () => { shown[cb.dataset.m] = cb.checked; drawExplorer(); });
+  }
+  function addDays(iso, n) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d; }
+  const fmtD = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  function drawExplorer() {
+    const F = D[set].forecasts, s = F.series[sIdx], o = F.origins[oIdx], h = F.horizon;
+    const svg = document.getElementById("fchart"), narrow = svg.clientWidth > 0 && svg.clientWidth < 600;
+    const from = Math.max(0, o - (narrow ? 21 : 42)), to = o + h;
+    document.getElementById("origv").textContent = fmtD(addDays(F.start_date, o)) + ` (${oIdx + 1} of ${F.origins.length})`;
+    const W = narrow ? 420 : 960, Ht = narrow ? 300 : 330, L = narrow ? 34 : 46, R = narrow ? 10 : 112, T = 14, B = 34;
+    svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`);
+    const act = s.actual.slice(from, to);
+    let ymax = Math.max(1, ...act);
+    M.forEach(m => { if (shown[m]) ymax = Math.max(ymax, ...s.fc[m][oIdx]); });
+    ymax *= 1.08;
+    const x = i => L + (i - from) / (to - 1 - from) * (W - L - R), y = v => T + (1 - v / ymax) * (Ht - T - B);
+    let g = "";
+    for (let i = from; i < to; i++) if (s.promo[i]) g += `<rect x="${x(i) - (W - L - R) / (to - from) / 2}" y="${T}" width="${(W - L - R) / (to - from)}" height="${Ht - T - B}" fill="var(--promo)"/>`;
+    const ticks = 4;
+    const raw = ymax / 1.08 / ticks, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map(q => q * mag).find(q => q >= raw);
+    for (let v = 0; v <= ymax; v += stp) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${stp >= 1 ? Math.round(v) : v.toFixed(1)}</text>`;
+    for (let i = from; i < to; i += 7) g += `<text x="${x(i)}" y="${Ht - 12}" text-anchor="middle">${fmtD(addDays(F.start_date, i))}</text>`;
+    g += `<line x1="${x(o) - 0.5 * (W - L - R) / (to - from)}" x2="${x(o) - 0.5 * (W - L - R) / (to - from)}" y1="${T}" y2="${Ht - B}" stroke="#80848c" stroke-dasharray="4 4"/>`;
+    g += `<text x="${x(o) - 0.5 * (W - L - R) / (to - from) + 4}" y="${T + 12}" fill="var(--ink-2)">forecast starts</text>`;
+    const path = (vals, i0) => vals.map((v, k) => `${k ? "L" : "M"}${x(i0 + k).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    g += `<path d="${path(act, from)}" fill="none" stroke="var(--actual)" stroke-width="2"/>`;
+    const ends = [];
+    M.forEach(m => { if (!shown[m]) return; const fc = s.fc[m][oIdx]; g += `<path d="${path(fc, o)}" fill="none" stroke="${COLOR(m)}" stroke-width="2"/>`; ends.push([m, y(fc[h - 1])]); });
+    ends.sort((a, b) => a[1] - b[1]);
+    for (let k = 1; k < ends.length; k++) if (ends[k][1] - ends[k - 1][1] < 14) ends[k][1] = ends[k - 1][1] + 14;
+    if (!narrow) ends.forEach(([m, yy]) => g += `<text x="${W - R + 6}" y="${Math.min(yy + 4, Ht - B)}" fill="var(--ink)">${LABEL[m]}</text>`);
+    g += `<rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${Ht - T - B}" fill="transparent"/><line id="cross" y1="${T}" y2="${Ht - B}" stroke="#80848c" opacity="0"/>`;
+    svg.innerHTML = g;
+    const hit = svg.querySelector("#hit"), cross = svg.querySelector("#cross");
+    hit.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+      const i = Math.round(from + (px - L) / (W - L - R) * (to - 1 - from));
+      if (i < from || i >= to) return;
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+      let html = `<b>${fmtD(addDays(F.start_date, i))}</b>${s.promo[i] ? " · promotion" : ""}<br>Actual: ${s.actual[i]}`;
+      if (i >= o) M.forEach(m => { if (shown[m]) html += `<br>${LABEL[m]}: ${s.fc[m][oIdx][i - o].toFixed(1)}`; });
+      showTip(e, html);
+    });
+    hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+    // window metrics
+    const wm = D[set].windows[s.id];
+    const bestMae = Math.min(...M.map(m => wm[m][oIdx][0]));
+    document.getElementById("wtable").innerHTML = `<tr><th>This window (${esc(s.id)})</th><th>MAE (units)</th><th>MASE</th><th>sMAPE</th></tr>` +
+      M.map(m => { const v = wm[m][oIdx]; return `<tr><td><span class="dot" style="background:${COLOR(m)}"></span>${LABEL[m]}</td><td class="${v[0] === bestMae ? "best" : ""}">${f(v[0], 2)}</td><td>${f(v[1], 3)}</td><td>${f(v[2], 1)}%</td></tr>`; }).join("");
+    document.getElementById("wnote").textContent = (KIND[s.kind] || s.kind).endsWith("*") ? "* A kind of product that exists only in the held-out set: the models were never tuned on it." : "";
+  }
+  document.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
+    set = b.dataset.set; document.querySelectorAll("[data-set]").forEach(x => x.setAttribute("aria-pressed", x === b)); fillSeries(); drawExplorer();
+  });
+  sel.onchange = () => { sIdx = +sel.value; drawExplorer(); };
+  orig.oninput = () => { oIdx = +orig.value; drawExplorer(); };
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawExplorer, 150); });
+
+  // ---------- results table
+  function resultsTable() {
+    const best = (S, k) => Math.min(...M.map(m => S.overall[m][k]));
+    let h = `<tr><th>Model</th><th>Dev MAE</th><th>Dev MASE (95% CI)</th><th>Dev sMAPE</th><th>Dev best in window</th><th>Held-out MAE</th><th>Held-out MASE (95% CI)</th><th>Held-out sMAPE</th><th>Held-out best in window</th></tr>`;
+    for (const m of M) {
+      const a = V.overall[m], b = H.overall[m];
+      const c = (S, k) => S.overall[m][k] === best(S, k) ? "best" : "";
+      h += `<tr><td><span class="dot" style="background:${COLOR(m)}"></span>${LABEL[m]}</td>
+        <td class="${c(V, "mae")}">${f(a.mae, 2)}</td><td class="${c(V, "mase")}">${f(a.mase)} <span class="muted">(${f(a.mase_ci[0], 2)}–${f(a.mase_ci[1], 2)})</span></td><td class="${c(V, "smape")}">${f(a.smape, 1)}%</td><td>${pct(V.wins[m])}</td>
+        <td class="${c(H, "mae")}">${f(b.mae, 2)}</td><td class="${c(H, "mase")}">${f(b.mase)} <span class="muted">(${f(b.mase_ci[0], 2)}–${f(b.mase_ci[1], 2)})</span></td><td class="${c(H, "smape")}">${f(b.smape, 1)}%</td><td>${pct(H.wins[m])}</td></tr>`;
+    }
+    document.getElementById("rtable").innerHTML = h;
+    const np = H.by_kind;
+    document.getElementById("newprod").innerHTML = `<b>Why held-out MASE looks worse than dev.</b> The held-out set includes a new kind, "new product", that sold nothing until shortly before the backtest. MASE divides by the seasonal-naive error on the history, which is almost zero for a mostly-empty history, so these products score MASE ${f(np.gbm.new_product, 1)} (gradient boosting) to ${f(np.naive.new_product, 1)} (naive) and pull the average up. Leaving them out (an analysis made after the run, not a change to it): gradient boosting ${f(dx.gbm.mase)}, Holt-Winters ${f(dx.holt_winters.mase)}, seasonal naive ${f(dx.seasonal_naive.mase)}, naive ${f(dx.naive.mase)}. MAE and sMAPE do not have this problem, and on both the held-out ranking is the same as on dev.`;
+  }
+
+  // ---------- kinds table
+  let kset = "holdout";
+  function kindsTable() {
+    const S = D[kset].summary, kinds = Object.keys(S.by_kind.gbm);
+    document.getElementById("kindsub").textContent = `Mean MASE per kind (${kset === "holdout" ? "held-out: * = kinds never seen on dev" : "dev"}). Green = lowest; red = worse than seasonal naive's in-sample error (above 1).`;
+    let h = `<tr><th>Kind</th>${M.map(m => `<th>${LABEL[m]}</th>`).join("")}</tr>`;
+    for (const k of kinds) {
+      const vals = M.map(m => S.by_kind[m][k]), b = Math.min(...vals);
+      h += `<tr><td>${esc(KIND[k] || k)}</td>${vals.map(v => `<td class="${v === b ? "best" : v > 1 ? "worse" : ""}">${f(v, v >= 10 ? 1 : 2)}</td>`).join("")}</tr>`;
+    }
+    document.getElementById("ktable").innerHTML = h;
+  }
+  document.querySelectorAll("[data-kset]").forEach(b => b.onclick = () => {
+    kset = b.dataset.kset; document.querySelectorAll("[data-kset]").forEach(x => x.setAttribute("aria-pressed", x === b)); kindsTable();
+  });
+
+  // ---------- horizon chart
+  function horizonChart() {
+    const S = H.by_horizon, svg = document.getElementById("hchart"), W = 480, Ht = 300, L = 40, R = 14, T = 12, B = 34, n = S.gbm.length;
+    const ymax = Math.max(...M.flatMap(m => S[m])) * 1.1;
+    const x = i => L + i / (n - 1) * (W - L - R), y = v => T + (1 - v / ymax) * (Ht - T - B);
+    let g = "";
+    for (let v = 0; v <= ymax; v += 0.5) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+    for (let i = 0; i < n; i += 1) if (i % 2 === 0 || i === n - 1) g += `<text x="${x(i)}" y="${Ht - 16}" text-anchor="middle">${i + 1}</text>`;
+    g += `<text x="${(L + W - R) / 2}" y="${Ht - 2}" text-anchor="middle">days ahead</text>`;
+    M.forEach(m => g += `<path d="${S[m].map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("")}" fill="none" stroke="${COLOR(m)}" stroke-width="2"/>`);
+    g += `<line id="hcross" y1="${T}" y2="${Ht - B}" stroke="#80848c" opacity="0"/><rect id="hhit" x="${L}" y="${T}" width="${W - L - R}" height="${Ht - T - B}" fill="transparent"/>`;
+    svg.innerHTML = g;
+    document.getElementById("hlegend").innerHTML = M.map(m => `<span><i style="background:${COLOR(m)}"></i> ${LABEL[m]}</span>`).join("");
+    const hit = svg.querySelector("#hhit"), cross = svg.querySelector("#hcross");
+    hit.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1))));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+      showTip(e, `<b>${i + 1} day${i ? "s" : ""} ahead</b>` + M.map(m => `<br>${LABEL[m]}: ${S[m][i].toFixed(2)}`).join(""));
+    });
+    hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+  }
+
+  // ---------- findings (all numbers read from the data)
+  function findings() {
+    const d = D.holdout.diagnostics, bk = d.by_kind, K = H.by_kind;
+    const st = bk.stockout, sp = K, inter = bk.intermittent;
+    const items = [
+      `<b>Strong summer season: every model is worse than the seasonal-naive rule's in-sample error.</b> MASE ${f(sp.gbm.seasonal_peak, 2)} (boosting), ${f(sp.holt_winters.seasonal_peak, 2)} (Holt-Winters), ${f(sp.seasonal_naive.seasonal_peak, 2)} (seasonal naive). The scored windows run up to and past the July peak, and with about two and a half years of history none of the methods models the yearly curve well.`,
+      `<b>Stockouts: boosting's edge disappears.</b> It beat Holt-Winters in only ${d.gbm_vs_holt_winters_by_kind.stockout.gbm_better} of ${st.windows} windows, and Holt-Winters had the lowest error in ${st.wins.holt_winters} of them (boosting ${st.wins.gbm}). Runs of zero sales caused by empty shelves look like demand to every model.`,
+      `<b>Slow movers: the naive forecast is often best.</b> On intermittent products it had the lowest error in ${inter.wins.naive} of ${inter.windows} windows, often by forecasting the zero it last saw.`,
+      `<b>New products: MASE explodes, the forecasts do not.</b> Once launched, these products were forecast about as well as others (sMAPE ${f(bk.new_product.smape.gbm, 1)}% for boosting, ${f(bk.new_product.smape.holt_winters, 1)}% for Holt-Winters), but MASE divides by an almost-zero history error, so it reads ${f(K.gbm.new_product, 1)}. Report MASE together with a second measure.`,
+      `<b>Gradient boosting still lost to seasonal naive in ${pct(d.loses_to_seasonal_naive.gbm.share)} of held-out windows</b>, and Holt-Winters in ${pct(d.loses_to_seasonal_naive.holt_winters.share)}. A better average does not mean better every time.`,
+      `<b>Where boosting wins big: planned promotions.</b> On promo-driven products MASE ${f(K.gbm.promo, 2)} vs ${f(K.holt_winters.promo, 2)} for Holt-Winters, and ${f(K.gbm.promo_dip, 2)} vs ${f(K.holt_winters.promo_dip, 2)} on the new promo-with-dip kind. It is the only model that knows when a promotion is planned.`,
+    ];
+    document.getElementById("findings").innerHTML = items.map(i => `<li>${i}</li>`).join("");
+  }
+
+  fillSeries(); legend(); drawExplorer(); resultsTable(); kindsTable(); horizonChart(); findings();
+})();
+</script>
+</body>
+</html>
